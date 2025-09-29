@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5.0">
+    <title>Text Utilities</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --container-bg: rgba(255, 255, 255, 0.95);
+            --card-bg: white;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e1e5e9;
+            --shadow-light: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            min-height: 100dvh; /* Dynamic viewport height for mobile */
+            padding: clamp(10px, 2vw, 20px);
+            line-height: 1.6;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: min(1400px, 95vw);
+            margin: 0 auto;
+            background: var(--container-bg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-heavy);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            overflow: hidden;
+            min-height: calc(100vh - 40px);
+            min-height: calc(100dvh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: clamp(20px, 4vw, 40px);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin-bottom: clamp(5px, 1vw, 15px);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            padding: clamp(15px, 4vw, 30px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(20px, 4vw, 30px);
+        }
+
+        .text-input-section {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(15px, 3vw, 20px);
+        }
+
+        .textarea-container {
+            position: relative;
+            width: 100%;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: clamp(150px, 25vh, 250px);
+            max-height: 50vh;
+            padding: clamp(12px, 3vw, 20px);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: clamp(14px, 2.5vw, 16px);
+            font-family: inherit;
+            resize: vertical;
+            transition: var(--transition);
+            background: #fafbfc;
+            line-height: 1.5;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+            gap: clamp(10px, 2vw, 15px);
+            width: 100%;
+        }
+
+        .stat-card {
+            background: var(--secondary-gradient);
+            color: white;
+            padding: clamp(12px, 3vw, 20px);
+            border-radius: var(--border-radius);
+            text-align: center;
+            transform: translateY(0);
+            transition: var(--transition);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            font-weight: bold;
+            margin-bottom: clamp(2px, 1vw, 5px);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            opacity: 0.9;
+            line-height: 1.2;
+        }
+
+        .utilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: clamp(15px, 3vw, 25px);
+            flex: 1;
+        }
+
+        .utility-section {
+            background: var(--card-bg);
+            padding: clamp(15px, 3vw, 25px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-light);
+            border: 1px solid #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+
+        .utility-section h3 {
+            color: var(--text-primary);
+            margin-bottom: clamp(12px, 3vw, 20px);
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .utility-section h3::before {
+            content: '';
+            width: 4px;
+            height: clamp(16px, 4vw, 20px);
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(6px, 1.5vw, 10px);
+            margin-bottom: clamp(10px, 2vw, 15px);
+        }
+
+        button {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 20px);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: clamp(12px, 2.5vw, 14px);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .output-area {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: clamp(10px, 2.5vw, 15px);
+            min-height: clamp(80px, 15vh, 120px);
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', 'Courier New', monospace;
+            font-size: clamp(12px, 2.5vw, 14px);
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            flex: 1;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .button-row {
+            display: flex;
+            gap: clamp(6px, 2vw, 10px);
+            margin-top: clamp(8px, 2vw, 10px);
+            flex-wrap: wrap;
+        }
+
+        .clear-btn {
+            background: var(--danger-gradient);
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .copy-btn {
+            background: var(--success-gradient);
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .toast {
+            position: fixed;
+            top: clamp(10px, 2vw, 20px);
+            right: clamp(10px, 2vw, 20px);
+            background: #28a745;
+            color: white;
+            padding: clamp(10px, 2vw, 15px) clamp(15px, 3vw, 20px);
+            border-radius: 8px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: var(--transition);
+            font-size: clamp(12px, 2.5vw, 14px);
+            max-width: calc(100vw - 40px);
+            word-wrap: break-word;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        /* Ultra-responsive breakpoints */
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .utilities-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            textarea {
+                min-height: 120px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            
+            .stat-card {
+                padding: 10px 8px;
+                min-height: 65px;
+            }
+        }
+
+        /* Tablet specific */
+        @media (min-width: 481px) and (max-width: 1024px) {
+            .utilities-grid {
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 1400px) {
+            .utilities-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* High DPI screens */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
+            body {
+                -webkit-font-smoothing: subpixel-antialiased;
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            button {
+                min-height: 44px;
+                padding: 12px 16px;
+            }
+            
+            textarea {
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+            
+            .stat-card:hover {
+                transform: none;
+            }
+            
+            button:hover {
+                transform: none;
+                box-shadow: none;
+            }
+        }
+
+        /* Landscape phone optimization */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                min-height: auto;
+            }
+            
+            .header {
+                padding: 15px 20px;
+            }
+            
+            textarea {
+                min-height: 100px;
+                max-height: 30vh;
+            }
+            
+            .stat-card {
+                min-height: 60px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .container {
+                box-shadow: none;
+                background: white;
+            }
+            
+            .header {
+                background: #f0f0f0;
+                color: black;
+            }
+            
+            button {
+                display: none;
+            }
+            
+            .toast {
+                display: none;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --container-bg: rgba(30, 30, 30, 0.95);
+                --card-bg: #2a2a2a;
+                --text-primary: #e0e0e0;
+                --text-secondary: #b0b0b0;
+                --border-color: #404040;
+            }
+            
+            textarea {
+                background: #333;
+                color: #e0e0e0;
+                border-color: #404040;
+            }
+            
+            textarea:focus {
+                background: #2a2a2a;
+            }
+            
+            .output-area {
+                background: #333;
+                color: #e0e0e0;
+                border-color: #404040;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .stat-card:hover,
+            button:hover {
+                transform: none;
+            }
+        }
+
+        /* Focus styles for accessibility */
+        button:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            button {
+                border: 2px solid currentColor;
+            }
+            
+            .stat-card,
+            .utility-section {
+                border: 2px solid currentColor;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Text Utilities</h1>
+            <p>Your all-in-one text processing toolkit</p>
+        </div>
+
+        <div class="main-content">
+            <div class="text-input-section">
+                <div class="textarea-container">
+                    <textarea id="mainText" placeholder="Enter your text here to get started..." aria-label="Main text input"></textarea>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="charCount">0</div>
+                        <div class="stat-label">Characters</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="charCountNoSpaces">0</div>
+                        <div class="stat-label">No Spaces</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="wordCount">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="lineCount">0</div>
+                        <div class="stat-label">Lines</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="paragraphCount">0</div>
+                        <div class="stat-label">Paragraphs</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="utilities-grid">
+                <div class="utility-section">
+                    <h3>Case Converter</h3>
+                    <div class="button-group">
+                        <button onclick="convertCase('upper')" aria-label="Convert to uppercase">UPPERCASE</button>
+                        <button onclick="convertCase('lower')" aria-label="Convert to lowercase">lowercase</button>
+                        <button onclick="convertCase('title')" aria-label="Convert to title case">Title Case</button>
+                        <button onclick="convertCase('sentence')" aria-label="Convert to sentence case">Sentence case</button>
+                        <button onclick="convertCase('camel')" aria-label="Convert to camel case">camelCase</button>
+                        <button onclick="convertCase('pascal')" aria-label="Convert to pascal case">PascalCase</button>
+                    </div>
+                    <div class="output-area" id="caseOutput" aria-live="polite"></div>
+                    <div class="button-row">
+                        <button class="clear-btn" onclick="clearOutput('caseOutput')" aria-label="Clear case output">Clear</button>
+                        <button class="copy-btn" onclick="copyToClipboard('caseOutput')" aria-label="Copy case output">Copy</button>
+                    </div>
+                </div>
+
+                <div class="utility-section">
+                    <h3>Remove Duplicates</h3>
+                    <div class="button-group">
+                        <button onclick="removeDuplicates('lines')" aria-label="Remove duplicate lines">Remove Duplicate Lines</button>
+                        <button onclick="removeDuplicates('words')" aria-label="Remove duplicate words">Remove Duplicate Words</button>
+                        <button onclick="removeDuplicates('chars')" aria-label="Remove duplicate characters">Remove Duplicate Characters</button>
+                    </div>
+                    <div class="output-area" id="duplicateOutput" aria-live="polite"></div>
+                    <div class="button-row">
+                        <button class="clear-btn" onclick="clearOutput('duplicateOutput')" aria-label="Clear duplicate output">Clear</button>
+                        <button class="copy-btn" onclick="copyToClipboard('duplicateOutput')" aria-label="Copy duplicate output">Copy</button>
+                    </div>
+                </div>
+
+                <div class="utility-section">
+                    <h3>Text Transformations</h3>
+                    <div class="button-group">
+                        <button onclick="reverseText()" aria-label="Reverse text">Reverse Text</button>
+                        <button onclick="sortLines('asc')" aria-label="Sort lines ascending">Sort Lines A-Z</button>
+                        <button onclick="sortLines('desc')" aria-label="Sort lines descending">Sort Lines Z-A</button>
+                        <button onclick="trimWhitespace()" aria-label="Trim whitespace">Trim Whitespace</button>
+                        <button onclick="removeExtraSpaces()" aria-label="Remove extra spaces">Remove Extra Spaces</button>
+                    </div>
+                    <div class="output-area" id="transformOutput" aria-live="polite"></div>
+                    <div class="button-row">
+                        <button class="clear-btn" onclick="clearOutput('transformOutput')" aria-label="Clear transform output">Clear</button>
+                        <button class="copy-btn" onclick="copyToClipboard('transformOutput')" aria-label="Copy transform output">Copy</button>
+                    </div>
+                </div>
+
+                <div class="utility-section">
+                    <h3>Text Analysis</h3>
+                    <div class="button-group">
+                        <button onclick="findLongestWord()" aria-label="Find longest word">Find Longest Word</button>
+                        <button onclick="countUniqueWords()" aria-label="Count unique words">Count Unique Words</button>
+                        <button onclick="extractEmails()" aria-label="Extract email addresses">Extract Emails</button>
+                        <button onclick="extractUrls()" aria-label="Extract URLs">Extract URLs</button>
+                    </div>
+                    <div class="output-area" id="analysisOutput" aria-live="polite"></div>
+                    <div class="button-row">
+                        <button class="clear-btn" onclick="clearOutput('analysisOutput')" aria-label="Clear analysis output">Clear</button>
+                        <button class="copy-btn" onclick="copyToClipboard('analysisOutput')" aria-label="Copy analysis output">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+    <script>
+        const mainText = document.getElementById('mainText');
+        let debounceTimer;
+        
+        // Debounced update for better performance on slower devices
+        mainText.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(updateStats, 100);
+        });
+        
+        // Immediate update for better UX
+        mainText.addEventListener('keyup', updateStats);
+        
+        function updateStats() {
+            const text = mainText.value;
+            
+            // Use requestAnimationFrame for smoother updates
+            requestAnimationFrame(() => {
+                document.getElementById('charCount').textContent = text.length.toLocaleString();
+                document.getElementById('charCountNoSpaces').textContent = text.replace(/\s/g, '').length.toLocaleString();
+                
+                const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                document.getElementById('wordCount').textContent = words.toLocaleString();
+                
+                const lines = text === '' ? 0 : text.split('\n').length;
+                document.getElementById('lineCount').textContent = lines.toLocaleString();
+                
+                const paragraphs = text.trim() === '' ? 0 : text.split(/\n\s*\n/).filter(p => p.trim() !== '').length;
+                document.getElementById('paragraphCount').textContent = paragraphs.toLocaleString();
+            });
+        }
+        
+        // Case conversion functions
+        function convertCase(type) {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            let result = '';
+            
+            try {
+                switch(type) {
+                    case 'upper':
+                        result = text.toUpperCase();
+                        break;
+                    case 'lower':
+                        result = text.toLowerCase();
+                        break;
+                    case 'title':
+                        result = text.replace(/\w\S*/g, (txt) => 
+                            txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+                        break;
+                    case 'sentence':
+                        result = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                        break;
+                    case 'camel':
+                        result = text.replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => 
+                            index === 0 ? word.toLowerCase() : word.toUpperCase()).replace(/\s+/g, '');
+                        break;
+                    case 'pascal':
+                        result = text.replace(/(?:^\w|[A-Z]|\b\w)/g, (word) => 
+                            word.toUpperCase()).replace(/\s+/g, '');
+                        break;
+                }
+                
+                document.getElementById('caseOutput').textContent = result;
+                showToast('Case conversion completed!');
+            } catch (error) {
+                showToast('Error during case conversion', 'error');
+            }
+        }
+        
+        // Remove duplicates functions
+        function removeDuplicates(type) {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            let result = '';
+            
+            try {
+                switch(type) {
+                    case 'lines':
+                        const lines = text.split('\n');
+                        const uniqueLines = [...new Set(lines)];
+                        result = uniqueLines.join('\n');
+                        break;
+                    case 'words':
+                        const words = text.split(/\s+/);
+                        const uniqueWords = [...new Set(words)];
+                        result = uniqueWords.join(' ');
+                        break;
+                    case 'chars':
+                        const chars = text.split('');
+                        const uniqueChars = [...new Set(chars)];
+                        result = uniqueChars.join('');
+                        break;
+                }
+                
+                document.getElementById('duplicateOutput').textContent = result;
+                showToast('Duplicates removed successfully!');
+            } catch (error) {
+                showToast('Error removing duplicates', 'error');
+            }
+        }
+        
+        // Text transformation functions
+        function reverseText() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const result = text.split('').reverse().join('');
+                document.getElementById('transformOutput').textContent = result;
+                showToast('Text reversed successfully!');
+            } catch (error) {
+                showToast('Error reversing text', 'error');
+            }
+        }
+        
+        function sortLines(order) {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const lines = text.split('\n');
+                const sorted = order === 'asc' ? 
+                    lines.sort((a, b) => a.localeCompare(b)) : 
+                    lines.sort((a, b) => b.localeCompare(a));
+                document.getElementById('transformOutput').textContent = sorted.join('\n');
+                showToast(`Lines sorted ${order === 'asc' ? 'A-Z' : 'Z-A'}!`);
+            } catch (error) {
+                showToast('Error sorting lines', 'error');
+            }
+        }
+        
+        function trimWhitespace() {
+            const text = mainText.value;
+            if (!text) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const lines = text.split('\n');
+                const trimmed = lines.map(line => line.trim()).join('\n');
+                document.getElementById('transformOutput').textContent = trimmed.trim();
+                showToast('Whitespace trimmed successfully!');
+            } catch (error) {
+                showToast('Error trimming whitespace', 'error');
+            }
+        }
+        
+        function removeExtraSpaces() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const result = text.replace(/\s+/g, ' ').trim();
+                document.getElementById('transformOutput').textContent = result;
+                showToast('Extra spaces removed successfully!');
+            } catch (error) {
+                showToast('Error removing extra spaces', 'error');
+            }
+        }
+        
+        // Text analysis functions
+        function findLongestWord() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const words = text.match(/\b\w+\b/g) || [];
+                if (words.length === 0) {
+                    document.getElementById('analysisOutput').textContent = 'No words found';
+                    return;
+                }
+                
+                const longest = words.reduce((a, b) => a.length > b.length ? a : b);
+                document.getElementById('analysisOutput').textContent = `Longest word: "${longest}" (${longest.length.toLocaleString()} characters)`;
+                showToast('Analysis completed!');
+            } catch (error) {
+                showToast('Error finding longest word', 'error');
+            }
+        }
+        
+        function countUniqueWords() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const words = text.toLowerCase().match(/\b\w+\b/g) || [];
+                const wordCount = {};
+                
+                words.forEach(word => {
+                    wordCount[word] = (wordCount[word] || 0) + 1;
+                });
+                
+                const unique = Object.keys(wordCount).length;
+                const total = words.length;
+                const result = `Unique words: ${unique.toLocaleString()}\nTotal words: ${total.toLocaleString()}\n\nTop 10 most frequent words:\n` +
+                    Object.entries(wordCount)
+                        .sort(([,a], [,b]) => b - a)
+                        .slice(0, 10)
+                        .map(([word, count]) => `${word}: ${count.toLocaleString()}`)
+                        .join('\n');
+                        
+                document.getElementById('analysisOutput').textContent = result;
+                showToast('Word analysis completed!');
+            } catch (error) {
+                showToast('Error analyzing words', 'error');
+            }
+        }
+        
+        function extractEmails() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+                const emails = text.match(emailRegex) || [];
+                const uniqueEmails = [...new Set(emails)];
+                
+                if (uniqueEmails.length === 0) {
+                    document.getElementById('analysisOutput').textContent = 'No email addresses found';
+                    showToast('No emails found', 'warning');
+                } else {
+                    document.getElementById('analysisOutput').textContent = 
+                        `Found ${uniqueEmails.length.toLocaleString()} unique email(s):\n\n${uniqueEmails.join('\n')}`;
+                    showToast(`Found ${uniqueEmails.length} email(s)!`);
+                }
+            } catch (error) {
+                showToast('Error extracting emails', 'error');
+            }
+        }
+        
+        function extractUrls() {
+            const text = mainText.value;
+            if (!text.trim()) {
+                showToast('Please enter some text first', 'warning');
+                return;
+            }
+            
+            try {
+                const urlRegex = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/g;
+                const urls = text.match(urlRegex) || [];
+                const uniqueUrls = [...new Set(urls)];
+                
+                if (uniqueUrls.length === 0) {
+                    document.getElementById('analysisOutput').textContent = 'No URLs found';
+                    showToast('No URLs found', 'warning');
+                } else {
+                    document.getElementById('analysisOutput').textContent = 
+                        `Found ${uniqueUrls.length.toLocaleString()} unique URL(s):\n\n${uniqueUrls.join('\n')}`;
+                    showToast(`Found ${uniqueUrls.length} URL(s)!`);
+                }
+            } catch (error) {
+                showToast('Error extracting URLs', 'error');
+            }
+        }
+        
+        // Utility functions
+        function clearOutput(outputId) {
+            document.getElementById(outputId).textContent = '';
+            showToast('Output cleared');
+        }
+        
+        function copyToClipboard(outputId) {
+            const text = document.getElementById(outputId).textContent;
+            if (!text) {
+                showToast('Nothing to copy!', 'warning');
+                return;
+            }
+            
+            // Try modern clipboard API first
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Copied to clipboard!');
+                }).catch(() => {
+                    // Fallback to older method
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                // Fallback for older browsers or non-secure contexts
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+        
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            
+            // Avoid scrolling to bottom
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Copied to clipboard!');
+                } else {
+                    showToast('Failed to copy', 'error');
+                }
+            } catch (err) {
+                showToast('Copy not supported', 'error');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            // Remove any existing timeout
+            if (toast.timeoutId) {
+                clearTimeout(toast.timeoutId);
+            }
+            
+            toast.timeoutId = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + A to select all in textarea
+            if ((e.ctrlKey || e.metaKey) && e.key === 'a' && e.target === mainText) {
+                e.preventDefault();
+                mainText.select();
+            }
+            
+            // Escape to clear focus
+            if (e.key === 'Escape') {
+                document.activeElement.blur();
+            }
+        });
+        
+        // Touch event optimizations for mobile
+        let touchStartTime = 0;
+        document.addEventListener('touchstart', () => {
+            touchStartTime = Date.now();
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            const touchEndTime = Date.now();
+            const touchDuration = touchEndTime - touchStartTime;
+            
+            // If it's a quick tap (less than 200ms), treat it as a click
+            if (touchDuration < 200 && e.target.tagName === 'BUTTON') {
+                e.target.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    e.target.style.transform = '';
+                }, 150);
+            }
+        });
+        
+        // Prevent double-tap zoom on buttons
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+        
+        // Handle orientation changes
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                // Force a repaint to fix any layout issues
+                document.body.style.display = 'none';
+                document.body.offsetHeight; // Trigger reflow
+                document.body.style.display = '';
+                
+                // Update viewport height for mobile browsers
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }, 100);
+        });
+        
+        // Set initial viewport height
+        let vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty('--vh', `${vh}px`);
+        
+        // Update viewport height on resize
+        window.addEventListener('resize', () => {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        });
+        
+        // Service Worker for offline functionality (optional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Register service worker for offline functionality
+                // This would require a separate service worker file
+                console.log('Text Utilities loaded successfully');
+            });
+        }
+        
+        // Performance monitoring
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    if (perfData && perfData.loadEventEnd > 0) {
+                        console.log(`Page load time: ${Math.round(perfData.loadEventEnd - perfData.fetchStart)}ms`);
+                    }
+                }, 0);
+            });
+        }
+        
+        // Initialize stats on page load
+        updateStats();
+        
+        // Auto-save functionality (stores in memory only)
+        let autoSaveTimer;
+        mainText.addEventListener('input', () => {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                // Auto-save to session storage would go here if enabled
+                // For now, we just ensure the UI is responsive
+                if (mainText.value.length > 10000) {
+                    // Warn about performance on very large texts
+                    if (!document.getElementById('performanceWarning')) {
+                        const warning = document.createElement('div');
+                        warning.id = 'performanceWarning';
+                        warning.style.cssText = `
+                            position: fixed;
+                            top: 60px;
+                            right: 20px;
+                            background: #ffc107;
+                            color: #000;
+                            padding: 10px 15px;
+                            border-radius: 8px;
+                            font-size: 12px;
+                            z-index: 999;
+                            opacity: 0.9;
+                        `;
+                        warning.textContent = 'Large text detected. Performance may vary.';
+                        document.body.appendChild(warning);
+                        
+                        setTimeout(() => {
+                            if (warning.parentNode) {
+                                warning.parentNode.removeChild(warning);
+                            }
+                        }, 5000);
+                    }
+                }
+            }, 2000);
+        });
+        
+    </script>
+</body>
+</html>
